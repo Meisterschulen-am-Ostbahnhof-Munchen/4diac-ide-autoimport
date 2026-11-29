@@ -24,7 +24,8 @@ rm -rf build/plugins build/classes dist
 unzip -q -o "$IDE_ZIP" '4diac-ide/plugins/org.eclipse.core.resources_*.jar' \
   '4diac-ide/plugins/org.eclipse.core.runtime_*.jar' '4diac-ide/plugins/org.eclipse.core.jobs_*.jar' \
   '4diac-ide/plugins/org.eclipse.equinox.common_*.jar' '4diac-ide/plugins/org.eclipse.equinox.registry_*.jar' \
-  '4diac-ide/plugins/org.eclipse.osgi_*.jar' '4diac-ide/plugins/org.eclipse.ui.workbench_*.jar' -d build
+  '4diac-ide/plugins/org.eclipse.osgi_*.jar' '4diac-ide/plugins/org.eclipse.ui.workbench_*.jar' \
+  '4diac-ide/plugins/org.eclipse.debug.core_*.jar' '4diac-ide/plugins/org.eclipse.debug.ui_*.jar' -d build
 CP=$(ls build/4diac-ide/plugins/*.jar | paste -sd "$( [ "${OS:-}" = Windows_NT ] && echo ';' || echo ':')" -)
 
 "$JAVAC" --release 21 -encoding UTF-8 -Xlint:all -Werror -cp "$CP" -d build/classes \

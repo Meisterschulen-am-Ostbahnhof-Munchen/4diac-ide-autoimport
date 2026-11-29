@@ -57,6 +57,34 @@ start. Each import is written to the workspace log `.metadata/.log`:
 !MESSAGE Imported: test_AX
 ```
 
+## Launch favorites
+
+Shared launch configurations (`*.launch` inside the projects) can carry
+`org.eclipse.debug.ui.favoriteGroups` – e.g. *Deploy* for **Run** and **Debug**, or the
+`RunSkript_*.bat` tools for **External Tools**. Eclipse applies that attribute only while
+it restores its launch history, and it skips that restore when the history file
+`.metadata/.plugins/org.eclipse.debug.ui/launchConfigurationHistory.xml` does not exist –
+which is always the case in a freshly cloned workspace. So the drop-downs stay empty and
+everybody has to add the favorites by hand (*Organize Favorites… → Add…*).
+
+Since 1.1.0 the plugin
+
+1. creates the history file with an empty `<favorites/>` entry for every public launch
+   group (or adds missing groups to an existing file – existing entries are never changed),
+2. imports the projects, and
+3. loads the launch history right away, so Eclipse itself checks the favorites of all
+   launch configurations and saves the result on shutdown.
+
+| | 1.0.0 | 1.1.0 |
+|---|---|---|
+| Run / Debug drop-down after the first start | empty | *Deploy_App*, *Launch_Deploy_App* |
+| External Tools drop-down | empty | *RunSkript_ElfManager.bat*, *RunSkript_PreloadELF.bat* |
+| `.launch` files changed? | – | **no** (repository stays clean) |
+
+Also works for workspaces imported earlier by 1.0.0. A favorite removed via *Organize
+Favorites* stays removed, because Eclipse then deletes the attribute from the `.launch` file.
+Only public Eclipse API is used (`DebugUITools`).
+
 ## Installation
 
 1. Download `de.meisterschulen.fordiac.ide.autoimport_<version>.jar` from the
@@ -67,7 +95,7 @@ start. Each import is written to the workspace log `.metadata/.log`:
    4diac-ide/
    ├── 4diac-ide.exe
    ├── dropins/
-   │   └── de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar
+   │   └── de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar
    └── plugins/
    ```
 
@@ -87,10 +115,10 @@ No admin rights needed. To uninstall, delete the jar.
 
 | 4diac IDE | Platform | Status |
 |---|---|---|
-| 3.4.0 Milestone 2026-11-05_2214 | Windows x86_64 | ✅ tested with `4diac_training1` (3 projects imported on first start) |
+| 3.4.0 Milestone 2026-11-05_2214 | Windows x86_64 | ✅ tested with `4diac_training1` (3 projects imported on first start); 1.1.0: favorites tested with `4diac_EasyExampleCounter` (7 favorites in Run, Debug, External Tools, Monitor) |
 
 The plugin only uses long-stable Eclipse platform API (`org.eclipse.ui.startup`,
-`org.eclipse.core.resources`), so other 4diac IDE versions should work as well.
+`org.eclipse.core.resources`, `org.eclipse.debug.ui.DebugUITools`), so other 4diac IDE versions should work as well.
 
 ## Building
 
