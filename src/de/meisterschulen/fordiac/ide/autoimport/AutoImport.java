@@ -31,6 +31,9 @@ import org.eclipse.ui.IStartup;
  * Rules: only direct sub folders containing a {@code .project} file, folders
  * starting with '.' (e.g. {@code .lib}, {@code .metadata}) are skipped, and the
  * project name in {@code .project} must equal the folder name.
+ *
+ * Afterwards the favorites of the shared launch configurations are applied, see
+ * {@link LaunchFavorites}.
  */
 public class AutoImport implements IStartup {
 
@@ -42,7 +45,17 @@ public class AutoImport implements IStartup {
 		final WorkspaceJob job = new WorkspaceJob("Import workspace projects") { //$NON-NLS-1$
 			@Override
 			public IStatus runInWorkspace(final IProgressMonitor monitor) {
+				try {
+					LaunchFavorites.prepareHistory();
+				} catch (final Exception | LinkageError e) {
+					log(IStatus.WARNING, "Launch favorites: history not prepared", e); //$NON-NLS-1$
+				}
 				importProjects(ws, monitor);
+				try {
+					LaunchFavorites.loadHistory();
+				} catch (final RuntimeException | LinkageError e) {
+					log(IStatus.WARNING, "Launch favorites: history not loaded", e); //$NON-NLS-1$
+				}
 				return Status.OK_STATUS;
 			}
 		};
@@ -82,7 +95,7 @@ public class AutoImport implements IStartup {
 		}
 	}
 
-	private static void log(final int severity, final String msg, final Throwable t) {
+	static void log(final int severity, final String msg, final Throwable t) {
 		ILog.of(AutoImport.class).log(new Status(severity, BUNDLE_ID, msg, t));
 	}
 }
